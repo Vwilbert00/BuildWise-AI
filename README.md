@@ -152,3 +152,112 @@ Connected the existing account forms to Firebase Email/Password Authentication u
 4. Register or sign in with an account, refresh the advisor to check the session, and use **Logout** to return to the account page.
 
 [Firebase CDN setup documentation](https://firebase.google.com/docs/web/alt-setup)
+
+### Stage 4
+
+#### Development prompt
+
+> Implement Cloud Firestore integration in the existing BuildWise AI project.
+>
+> The default Firestore database has already been created in the Firebase Console, and basic user ownership security rules have been published.
+>
+> **Firebase initialization:**
+>
+> - Update firebase.js to initialize and export Cloud Firestore using getFirestore.
+> - Continue using Firebase modular SDK version 13.4.0 through CDN imports.
+> - Preserve the existing Firebase Authentication functionality and local configuration.
+>
+> **User data storage:**
+>
+> - Create a collection named users.
+> - Use the authenticated Firebase user's UID as the document ID.
+> - Store the following fields:
+>   - uid: Firebase user UID.
+>   - email: Registered email address.
+>   - createdAt: Account creation timestamp.
+>   - lastLogin: Latest successful login timestamp.
+> - Create the user document automatically after successful registration.
+> - Create a missing user document when an existing account logs in for the first time after Firestore integration.
+> - Update lastLogin after each successful login.
+> - Preserve createdAt when an existing user logs in.
+> - Use Firestore serverTimestamp for lastLogin and Firebase Authentication account creation metadata for createdAt.
+> - Use a transaction where appropriate to prevent overwriting existing profile information.
+> - Do not create duplicate documents.
+> - Do not update lastLogin simply because the user refreshes or navigates between pages.
+> - Never store passwords or authentication tokens in Firestore.
+>
+> **Error handling:**
+>
+> - Handle Firestore errors gracefully.
+> - Display meaningful error messages if user information cannot be saved.
+> - Ensure database failures do not cause infinite redirects or leave users stuck on a loading screen.
+>
+> **Security:**
+>
+> - Create a firestore.rules file containing rules that allow authenticated users to access only their own document.
+> - Validate allowed document fields, UID, email, and timestamp types.
+> - Require lastLogin to use the server timestamp and prevent createdAt from being modified after document creation.
+> - Prevent unauthorized access and document deletion.
+> - Do not deploy the rules automatically. Provide instructions for publishing them manually through Firebase Console.
+> - Preserve .gitignore and do not expose private credentials.
+>
+> **General requirements:**
+>
+> - Preserve the existing website design and authentication functionality.
+> - Do not implement Hugging Face, Ollama, or n8n yet.
+> - Do not use npm or frontend frameworks.
+> - Update README.md with Stage 4 of the Codex Development History, including this prompt, implementation explanation, Firestore setup instructions, and security rules.
+> - Preserve all previous development history.
+
+#### Implementation
+
+Firestore uses the same Firebase app and modular 13.4.0 CDN SDK as Authentication. After explicit registration or login, a transaction creates `users/{uid}` if missing. New documents store the UID, registered email, Firebase Authentication account creation time, and a server timestamp for `lastLogin`. Existing documents update only `lastLogin`. Session restoration, refreshes, and navigation do not trigger writes.
+
+Profile saves wait up to eight seconds before the advisor opens with a warning. A timeout means the app could not confirm the write. A later explicit login attempts the save again.
+
+#### Firestore setup
+
+1. Use the Stage 3 local configuration for the Firebase project with the default Firestore database.
+2. In Firebase Console, open **Firestore Database → Rules** for the default database. Paste the contents of [firestore.rules](firestore.rules) into the editor and select **Publish**. Review any existing rules before replacing them, including overlapping rules that could grant broader access.
+3. Register or log in explicitly, then check **Firestore Database → Data** for `users/{uid}`. Log out and back in to confirm that only `lastLogin` changes. Refresh the advisor to confirm that neither timestamp changes.
+
+#### Security rules
+
+The rules allow users to read their own document by UID and enforce the four-field schema on writes. The email must match the authenticated token, and `lastLogin` must match Firestore's request time. Updates can change only `lastLogin`. Listing and deleting documents are denied. The client gets `createdAt` from Firebase Authentication metadata. Firestore rules validate its type and prevent later changes.
+
+```text
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid} {
+      function isOwner() {
+        return request.auth != null && request.auth.uid == uid;
+      }
+
+      function validProfile() {
+        let profile = request.resource.data;
+        let fields = ['uid', 'email', 'createdAt', 'lastLogin'];
+        return profile.keys().hasAll(fields)
+          && profile.keys().hasOnly(fields)
+          && profile.uid is string
+          && profile.uid == uid
+          && profile.email is string
+          && profile.email.size() > 0
+          && profile.email == request.auth.token.email
+          && profile.createdAt is timestamp
+          && profile.lastLogin is timestamp
+          && profile.lastLogin == request.time;
+      }
+
+      allow get: if isOwner();
+      allow create: if isOwner() && validProfile();
+      allow update: if isOwner() && validProfile()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastLogin']);
+      allow list, delete: if false;
+    }
+  }
+}
+```
+
+[Firestore transactions](https://firebase.google.com/docs/firestore/manage-data/transactions) · [Firestore field validation](https://firebase.google.com/docs/firestore/security/rules-fields)

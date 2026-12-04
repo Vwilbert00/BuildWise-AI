@@ -19,7 +19,20 @@ const errorMessages = {
   "auth/api-key-not-valid.-please-pass-a-valid-api-key.": "Authentication configuration is invalid. Check the local Firebase configuration."
 };
 
-function setUpAccountForms(firebase) {
+async function saveProfileWithDeadline(firebase, user) {
+  let timeoutId;
+
+  try {
+    const deadline = new Promise((resolve, reject) => {
+      timeoutId = window.setTimeout(() => reject({ code: "deadline-exceeded" }), 8000);
+    });
+    await Promise.race([firebase.saveUserProfile(user), deadline]);
+  } finally {
+    window.clearTimeout(timeoutId);
+  }
+}
+
+function setUpAccountForms(firebase, setSubmitting) {
   const switches = [...accountPage.querySelectorAll("[data-form]")];
   const forms = switches.map(button => document.getElementById(button.dataset.form));
   const controls = accountPage.querySelectorAll("button, input");
@@ -50,19 +63,35 @@ function setUpAccountForms(firebase) {
       }
 
       busy = true;
+      setSubmitting(true);
       for (const control of controls) control.disabled = true;
       status.textContent = register ? "Creating your account…" : "Logging in…";
 
+      let user;
       try {
         const authenticate = register
           ? firebase.createUserWithEmailAndPassword
           : firebase.signInWithEmailAndPassword;
-        await authenticate(firebase.auth, email, password);
+        ({ user } = await authenticate(firebase.auth, email, password));
       } catch (error) {
         busy = false;
+        setSubmitting(false);
         for (const control of controls) control.disabled = false;
         status.textContent = errorMessages[error.code] ?? "Authentication failed. Try again.";
+        return;
       }
+
+      status.textContent = "Saving your account information…";
+      let destination = "main.html";
+      try {
+        await saveProfileWithDeadline(firebase, user);
+      } catch (error) {
+        destination = error.code === "permission-denied"
+          ? "main.html?profile=permission-denied"
+          : "main.html?profile=unconfirmed";
+      }
+
+      window.location.replace(firebase.auth.currentUser?.uid === user.uid ? destination : "index.html");
     });
   }
 }
@@ -77,8 +106,11 @@ async function startAuthentication() {
   try {
     const firebase = await import("./firebase.js");
     let initialized = false;
+    let submitting = false;
 
     firebase.onAuthStateChanged(firebase.auth, user => {
+      if (submitting) return;
+
       if (accountPage ? user : !user) {
         if (accountPage) accountPage.hidden = true;
         for (const element of protectedContent) element.hidden = true;
@@ -91,12 +123,23 @@ async function startAuthentication() {
       status.textContent = "";
 
       if (accountPage) {
-        setUpAccountForms(firebase);
+        setUpAccountForms(firebase, value => {
+          submitting = value;
+        });
         accountPage.hidden = false;
         return;
       }
 
       for (const element of protectedContent) element.hidden = false;
+      const url = new URL(window.location.href);
+      const profileResult = url.searchParams.get("profile");
+      if (profileResult === "permission-denied" || profileResult === "unconfirmed") {
+        status.textContent = profileResult === "permission-denied"
+          ? "You are signed in, but Firestore denied the account save. Check the published Firestore rules."
+          : "You are signed in, but we could not confirm that your account information was saved. Try signing in again when your connection is stable.";
+        url.searchParams.delete("profile");
+        window.history.replaceState(null, "", url);
+      }
       logout.addEventListener("click", async () => {
         if (logout.disabled) return;
         logout.disabled = true;
