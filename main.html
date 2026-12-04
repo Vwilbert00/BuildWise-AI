@@ -6,19 +6,20 @@
   <title>PC Build Advisor | BuildWise AI</title>
   <link rel="stylesheet" href="style.css">
   <script src="main.js" defer></script>
+  <script type="module" src="auth.js"></script>
 </head>
 <body>
-  <header class="site-header">
+  <header class="site-header" data-protected hidden>
     <div class="nav-shell">
       <a class="brand" href="main.html">BuildWise <span>AI</span></a>
       <nav aria-label="Main navigation">
         <a href="main.html" aria-current="page">Home</a>
         <a href="contact.html">About &amp; Contact</a>
-        <a href="index.html">Logout</a>
+        <button class="nav-button" id="logout" type="button">Logout</button>
       </nav>
     </div>
   </header>
-  <main class="shell">
+  <main class="shell" data-protected hidden>
     <div class="page-heading">
       <h1>PC Build Advisor</h1>
       <p class="muted">Set your budget and preferences for your next PC.</p>
@@ -91,5 +92,9 @@
       </section>
     </div>
   </main>
+  <div class="auth-feedback">
+    <p class="status" id="auth-status" role="status">Checking your session…</p>
+    <noscript>Enable JavaScript to use BuildWise AI.</noscript>
+  </div>
 </body>
 </html>

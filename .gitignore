@@ -20,3 +20,4 @@ serviceAccount*.json
 *.key
 *.p12
 *.pfx
+firebase-config.local.js

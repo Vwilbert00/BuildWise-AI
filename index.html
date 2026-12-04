@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Account | BuildWise AI</title>
   <link rel="stylesheet" href="style.css">
-  <script src="auth.js" defer></script>
+  <script type="module" src="auth.js"></script>
 </head>
 <body>
   <main class="auth-layout">
-    <section class="card auth-card" aria-labelledby="account-heading">
+    <section id="account-page" class="card auth-card" hidden aria-labelledby="account-heading">
       <div class="logo-placeholder">Logo</div>
       <h1 id="account-heading">BuildWise <span>AI</span></h1>
       <p class="muted">Plan your next PC build.</p>
@@ -21,19 +21,21 @@
         <label for="login-email">Email</label>
         <input id="login-email" type="email" autocomplete="email" required>
         <label for="login-password">Password</label>
-        <input id="login-password" type="password" autocomplete="current-password" required>
+        <input id="login-password" type="password" autocomplete="current-password" minlength="6" required>
         <button class="primary" type="submit">Log in</button>
       </form>
       <form id="register-form" class="stack" hidden>
         <label for="register-email">Email</label>
         <input id="register-email" type="email" autocomplete="email" required>
         <label for="register-password">Password</label>
-        <input id="register-password" type="password" autocomplete="new-password" required>
+        <input id="register-password" type="password" autocomplete="new-password" minlength="6" required>
         <button class="primary" type="submit">Register</button>
       </form>
-      <p class="status" id="auth-status" role="status"></p>
-      <a href="main.html">Continue to the advisor</a>
     </section>
+    <div class="auth-feedback">
+      <p class="status" id="auth-status" role="status">Checking your session…</p>
+      <noscript>Enable JavaScript to use BuildWise AI.</noscript>
+    </div>
   </main>
 </body>
 </html>

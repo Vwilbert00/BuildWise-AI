@@ -2,7 +2,7 @@
 
 BuildWise AI is an AI-powered PC Build Advisor project. This starter uses plain HTML, CSS, and JavaScript.
 
-Open `index.html` in a browser to explore the site. The navigation connects the account, advisor, and contact pages. Authentication and build recommendations are placeholders.
+Follow the Stage 3 setup below to run the site locally. Sign in to access the advisor and contact pages. Build recommendations are placeholders.
 
 | Path | Purpose |
 | --- | --- |
@@ -81,3 +81,74 @@ Created three static pages with shared navigation and placeholders for account f
 #### Implementation
 
 Added a responsive dark theme with blue accents, switchable login and registration forms, a PC configuration form, and a recommendations panel with pending values. The account and build forms use browser validation and show preview messages on submission. Logout returns to the account page. The About & Contact page explains the project and includes placeholder contact details and a recommendation and pricing disclaimer.
+
+
+### Stage 3
+
+#### Development prompt
+
+> Implement Firebase Email/Password Authentication in the existing BuildWise AI project.
+>
+> Firebase has already been configured in the Firebase Console, and Email/Password authentication has been enabled.
+>
+> Use the Firebase modular JavaScript SDK version 13.4.0 through CDN imports. Do not use npm or frontend frameworks.
+>
+> **Firebase configuration:**
+>
+> - Import firebaseConfig from firebase-config.local.js.
+> - Initialize Firebase in firebase.js.
+> - Export the Firebase authentication instance.
+> - Create a firebase-config.example.js file containing placeholder configuration values.
+> - Ensure firebase-config.local.js is excluded in .gitignore.
+> - Never include actual API keys or private credentials in README.md or committed files.
+>
+> **Login and registration (index.html and auth.js):**
+>
+> - Preserve the existing website design.
+> - Preserve the ability to switch between login and registration forms.
+> - Implement account registration using createUserWithEmailAndPassword.
+> - Implement login using signInWithEmailAndPassword.
+> - Validate email and password inputs.
+> - Require passwords to contain at least six characters, subject to the Firebase password policy.
+> - Display clear authentication error messages.
+> - Redirect successfully authenticated users to main.html.
+> - Remove the temporary "Continue to the advisor" link.
+> - Remove the temporary authentication preview messages.
+> - Prevent repeated submissions while authentication is processing.
+>
+> **Authentication protection:**
+>
+> - Use onAuthStateChanged to check authentication status.
+> - Redirect unauthenticated users accessing main.html or contact.html to index.html.
+> - Redirect already authenticated users visiting index.html to main.html.
+> - Avoid displaying protected page content before the authentication state is confirmed.
+> - Preserve login sessions when the page is refreshed.
+>
+> **Logout functionality:**
+>
+> - Implement Firebase signOut on both main.html and contact.html.
+> - Redirect users to index.html after successful logout.
+>
+> **General requirements:**
+>
+> - Update HTML script tags to use JavaScript modules where necessary.
+> - Preserve the existing PC configuration form and recommendation placeholders.
+> - Preserve the existing responsive dark-themed design.
+> - Do not implement Firestore, Hugging Face, Ollama, or n8n yet.
+> - Do not store user passwords manually.
+> - Handle initialization and authentication errors gracefully.
+>
+> Update README.md with Stage 3 of the Codex Development History, including this prompt, an explanation of the implementation, and instructions for setting up the local Firebase configuration file. Preserve the Stage 1 and Stage 2 documentation.
+
+#### Implementation
+
+Connected the existing account forms to Firebase Email/Password Authentication using the modular 13.4.0 CDN SDK. The forms validate input, prevent duplicate submissions, and show authentication errors. Firebase's browser persistence keeps sessions across refreshes. The shared auth module waits for the session check before revealing the advisor or contact page and handles logout on both pages.
+
+#### Local Firebase setup
+
+1. If you do not already have `firebase-config.local.js`, copy `firebase-config.example.js` to that filename in the project root.
+2. In Firebase Console, open **Project settings → General → Your apps**, select your web app, and copy its web SDK configuration values into the local file. Export the object as `firebaseConfig` or as the default export. Git ignores this file. Use the web app configuration and keep service account credentials out of client code.
+3. Serve the project over HTTP so the browser can load the JavaScript modules. For example, run `python -m http.server 8000` in the project root and open `http://localhost:8000/index.html`.
+4. Register or sign in with an account, refresh the advisor to check the session, and use **Logout** to return to the account page.
+
+[Firebase CDN setup documentation](https://firebase.google.com/docs/web/alt-setup)

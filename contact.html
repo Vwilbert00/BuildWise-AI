@@ -5,19 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>About &amp; Contact | BuildWise AI</title>
   <link rel="stylesheet" href="style.css">
+  <script type="module" src="auth.js"></script>
 </head>
 <body>
-  <header class="site-header">
+  <header class="site-header" data-protected hidden>
     <div class="nav-shell">
       <a class="brand" href="main.html">BuildWise <span>AI</span></a>
       <nav aria-label="Main navigation">
         <a href="main.html">Home</a>
         <a href="contact.html" aria-current="page">About &amp; Contact</a>
-        <a href="index.html">Logout</a>
+        <button class="nav-button" id="logout" type="button">Logout</button>
       </nav>
     </div>
   </header>
-  <main class="shell">
+  <main class="shell" data-protected hidden>
     <div class="page-heading">
       <h1>About &amp; Contact</h1>
     </div>
@@ -36,5 +37,9 @@
       </section>
     </div>
   </main>
+  <div class="auth-feedback">
+    <p class="status" id="auth-status" role="status">Checking your session…</p>
+    <noscript>Enable JavaScript to use BuildWise AI.</noscript>
+  </div>
 </body>
 </html>
