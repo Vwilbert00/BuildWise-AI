@@ -3,30 +3,38 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>About and contact | BuildWise AI</title>
+  <title>About &amp; Contact | BuildWise AI</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header>
-    <p>BuildWise AI</p>
-    <nav aria-label="Main navigation">
-      <ul>
-        <li><a href="index.html">Log in or register</a></li>
-        <li><a href="main.html">PC Build Advisor</a></li>
-        <li><a href="contact.html" aria-current="page">About and contact</a></li>
-      </ul>
-    </nav>
+  <header class="site-header">
+    <div class="nav-shell">
+      <a class="brand" href="main.html">BuildWise <span>AI</span></a>
+      <nav aria-label="Main navigation">
+        <a href="main.html">Home</a>
+        <a href="contact.html" aria-current="page">About &amp; Contact</a>
+        <a href="index.html">Logout</a>
+      </nav>
+    </div>
   </header>
-  <main>
-    <h1>About and contact</h1>
-    <section aria-labelledby="project-heading">
-      <h2 id="project-heading">About BuildWise AI</h2>
-      <p>BuildWise AI is a project to help people choose parts for a custom PC.</p>
-    </section>
-    <section aria-labelledby="contact-heading">
-      <h2 id="contact-heading">Contact</h2>
-      <p>Project contact details will be added here.</p>
-    </section>
+  <main class="shell">
+    <div class="page-heading">
+      <h1>About &amp; Contact</h1>
+    </div>
+    <div class="contact-layout">
+      <section class="card">
+        <h2>About BuildWise AI</h2>
+        <p class="muted">BuildWise AI is designed to help you choose parts for a custom PC. The advisor uses your budget in Canadian dollars, intended use, target resolution, and component preferences to guide your build.</p>
+      </section>
+      <section class="card">
+        <h2>Contact</h2>
+        <p class="muted">Project contact information will be added here.</p>
+      </section>
+      <section class="card">
+        <h2>Disclaimer</h2>
+        <p class="muted">AI recommendations and estimated prices may be inaccurate. Check component compatibility and current retailer prices before buying.</p>
+      </section>
+    </div>
   </main>
 </body>
 </html>

@@ -8,27 +8,88 @@
   <script src="main.js" defer></script>
 </head>
 <body>
-  <header>
-    <p>BuildWise AI</p>
-    <nav aria-label="Main navigation">
-      <ul>
-        <li><a href="index.html">Log in or register</a></li>
-        <li><a href="main.html" aria-current="page">PC Build Advisor</a></li>
-        <li><a href="contact.html">About and contact</a></li>
-      </ul>
-    </nav>
+  <header class="site-header">
+    <div class="nav-shell">
+      <a class="brand" href="main.html">BuildWise <span>AI</span></a>
+      <nav aria-label="Main navigation">
+        <a href="main.html" aria-current="page">Home</a>
+        <a href="contact.html">About &amp; Contact</a>
+        <a href="index.html">Logout</a>
+      </nav>
+    </div>
   </header>
-  <main>
-    <h1>PC Build Advisor</h1>
-    <p>BuildWise AI will suggest PC components based on your budget and how you plan to use your PC.</p>
-    <section aria-labelledby="preferences-heading">
-      <h2 id="preferences-heading">Build preferences</h2>
-      <p>Budget and intended use inputs are coming later.</p>
-    </section>
-    <section aria-labelledby="recommendations-heading">
-      <h2 id="recommendations-heading">Recommended components</h2>
-      <p>Your suggested build will appear here.</p>
-    </section>
+  <main class="shell">
+    <div class="page-heading">
+      <h1>PC Build Advisor</h1>
+      <p class="muted">Set your budget and preferences for your next PC.</p>
+    </div>
+    <div class="advisor-layout">
+      <section class="card" aria-labelledby="configuration-heading">
+        <h2 id="configuration-heading">Build configuration</h2>
+        <form id="build-form" class="form-grid">
+          <div class="field">
+            <label for="budget">Budget (CAD)</label>
+            <input id="budget" type="number" min="0.01" step="0.01" placeholder="1500" required>
+          </div>
+          <div class="field">
+            <label for="usage">Primary usage</label>
+            <select id="usage">
+              <option>Gaming</option>
+              <option>Productivity</option>
+              <option>Content Creation</option>
+              <option>General Use</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="resolution">Target resolution</label>
+            <select id="resolution">
+              <option>1080p</option>
+              <option>1440p</option>
+              <option>4K</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="cpu">CPU preference</label>
+            <select id="cpu">
+              <option>No Preference</option>
+              <option>AMD</option>
+              <option>Intel</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="gpu">GPU preference</label>
+            <select id="gpu">
+              <option>No Preference</option>
+              <option>NVIDIA</option>
+              <option>AMD</option>
+              <option>Intel</option>
+            </select>
+          </div>
+          <div class="field full-width">
+            <label for="requirements">Additional requirements <span class="muted">(optional)</span></label>
+            <textarea id="requirements" rows="3" placeholder="For example, a compact case or quiet operation"></textarea>
+          </div>
+          <button class="primary full-width" type="submit">Generate Build</button>
+          <p class="status full-width" id="build-status" role="status"></p>
+        </form>
+      </section>
+      <section class="card" aria-labelledby="recommendations-heading">
+        <h2 id="recommendations-heading">Recommendations</h2>
+        <dl class="components">
+          <div><dt>CPU</dt><dd>Pending</dd></div>
+          <div><dt>GPU</dt><dd>Pending</dd></div>
+          <div><dt>Motherboard</dt><dd>Pending</dd></div>
+          <div><dt>RAM</dt><dd>Pending</dd></div>
+          <div><dt>Storage</dt><dd>Pending</dd></div>
+          <div><dt>Power supply</dt><dd>Pending</dd></div>
+          <div><dt>Cooling</dt><dd>Pending</dd></div>
+          <div><dt>Case</dt><dd>Pending</dd></div>
+          <div><dt>Estimated total cost (CAD)</dt><dd>Pending</dd></div>
+        </dl>
+        <h3>AI explanation</h3>
+        <p class="muted">An explanation will appear when a build is available.</p>
+      </section>
+    </div>
   </main>
 </body>
 </html>
