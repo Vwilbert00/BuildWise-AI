@@ -25,70 +25,89 @@
       <p class="muted">Set your budget and preferences for your next PC.</p>
     </div>
     <div class="advisor-layout">
-      <section class="card" aria-labelledby="configuration-heading">
-        <h2 id="configuration-heading">Build configuration</h2>
-        <form id="build-form" class="form-grid">
-          <div class="field">
-            <label for="budget">Budget (CAD)</label>
-            <input id="budget" type="number" min="0.01" step="0.01" placeholder="1500" required>
-          </div>
-          <div class="field">
-            <label for="usage">Primary usage</label>
-            <select id="usage">
-              <option>Gaming</option>
-              <option>Productivity</option>
-              <option>Content Creation</option>
-              <option>General Use</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="resolution">Target resolution</label>
-            <select id="resolution">
-              <option>1080p</option>
-              <option>1440p</option>
-              <option>4K</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="cpu">CPU preference</label>
-            <select id="cpu">
-              <option>No Preference</option>
-              <option>AMD</option>
-              <option>Intel</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="gpu">GPU preference</label>
-            <select id="gpu">
-              <option>No Preference</option>
-              <option>NVIDIA</option>
-              <option>AMD</option>
-              <option>Intel</option>
-            </select>
-          </div>
-          <div class="field full-width">
-            <label for="requirements">Additional requirements <span class="muted">(optional)</span></label>
-            <textarea id="requirements" rows="3" placeholder="For example, a compact case or quiet operation"></textarea>
-          </div>
-          <button class="primary full-width" type="submit">Generate Build</button>
-          <p class="status full-width" id="build-status" role="status"></p>
-        </form>
-      </section>
+      <div class="configuration-stack">
+        <section class="card" aria-labelledby="configuration-heading">
+          <h2 id="configuration-heading">Build configuration</h2>
+          <form id="build-form" class="form-grid">
+            <div class="field">
+              <label for="budget">Budget (CAD)</label>
+              <input id="budget" name="budget" type="number" min="0.01" max="1000000" step="0.01" placeholder="1500" required>
+            </div>
+            <div class="field">
+              <label for="usage">Primary usage</label>
+              <select id="usage" name="usage">
+                <option>Gaming</option>
+                <option>Productivity</option>
+                <option>Content Creation</option>
+                <option>General Use</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="resolution">Target resolution</label>
+              <select id="resolution" name="resolution">
+                <option>1080p</option>
+                <option>1440p</option>
+                <option>4K</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="cpu">CPU preference</label>
+              <select id="cpu" name="cpu">
+                <option>No Preference</option>
+                <option>AMD</option>
+                <option>Intel</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="gpu">GPU preference</label>
+              <select id="gpu" name="gpu">
+                <option>No Preference</option>
+                <option>NVIDIA</option>
+                <option>AMD</option>
+                <option>Intel</option>
+              </select>
+            </div>
+            <div class="field full-width">
+              <label for="requirements">Additional requirements <span class="muted">(optional)</span></label>
+              <textarea id="requirements" name="requirements" maxlength="1000" rows="3" placeholder="For example, a compact case or quiet operation"></textarea>
+            </div>
+            <button class="primary full-width" type="submit">Generate Build</button>
+            <p class="status full-width" id="build-status" role="status"></p>
+          </form>
+        </section>
+        <section class="card" aria-labelledby="analysis-heading">
+          <h2 id="analysis-heading">Hugging Face Workload Analysis</h2>
+          <p class="muted">Transformers.js runs MobileBERT locally to score priorities from your primary usage and additional requirements. Scores are independent model estimates.</p>
+          <button class="analysis-button" id="analyze-requirements" type="button">Analyze Requirements</button>
+          <p class="status" id="analysis-status" role="status"></p>
+          <ul class="analysis-results" id="analysis-results" aria-label="Estimated workload scores" hidden></ul>
+        </section>
+      </div>
       <section class="card" aria-labelledby="recommendations-heading">
         <h2 id="recommendations-heading">Recommendations</h2>
+        <p class="muted recommendation-source">Builds generated locally by Ollama.</p>
         <dl class="components">
-          <div><dt>CPU</dt><dd>Pending</dd></div>
-          <div><dt>GPU</dt><dd>Pending</dd></div>
-          <div><dt>Motherboard</dt><dd>Pending</dd></div>
-          <div><dt>RAM</dt><dd>Pending</dd></div>
-          <div><dt>Storage</dt><dd>Pending</dd></div>
-          <div><dt>Power supply</dt><dd>Pending</dd></div>
-          <div><dt>Cooling</dt><dd>Pending</dd></div>
-          <div><dt>Case</dt><dd>Pending</dd></div>
-          <div><dt>Estimated total cost (CAD)</dt><dd>Pending</dd></div>
+          <div><dt>CPU</dt><dd data-component="cpu">Pending</dd></div>
+          <div><dt>GPU</dt><dd data-component="gpu">Pending</dd></div>
+          <div><dt>Motherboard</dt><dd data-component="motherboard">Pending</dd></div>
+          <div><dt>RAM</dt><dd data-component="ram">Pending</dd></div>
+          <div><dt>Storage</dt><dd data-component="storage">Pending</dd></div>
+          <div><dt>Power supply</dt><dd data-component="powerSupply">Pending</dd></div>
+          <div><dt>Cooling</dt><dd data-component="cooling">Pending</dd></div>
+          <div><dt>Case</dt><dd data-component="case">Pending</dd></div>
+          <div><dt>Estimated total cost (CAD)</dt><dd id="build-total">Pending</dd></div>
         </dl>
         <h3>AI explanation</h3>
-        <p class="muted">An explanation will appear when a build is available.</p>
+        <p class="muted" id="build-explanation">An explanation will appear when a build is available.</p>
+        <div id="build-details" class="build-details" hidden>
+          <p class="muted">Prices and compatibility guidance are AI-generated estimates. Verify retailer prices and component specifications before buying. Prices exclude taxes and shipping.</p>
+          <h3>Compatibility considerations</h3>
+          <ul id="build-compatibility"></ul>
+          <div id="build-warning-section" hidden>
+            <h3>Budget and performance warnings</h3>
+            <ul id="build-warnings"></ul>
+          </div>
+        </div>
       </section>
     </div>
   </main>

@@ -2,7 +2,7 @@
 
 BuildWise AI is an AI-powered PC Build Advisor project. This starter uses plain HTML, CSS, and JavaScript.
 
-Follow the Stage 3 setup below to run the site locally. Sign in to access the advisor and contact pages. Build recommendations are placeholders.
+Follow the Stage 5.1 setup below to run the site locally. Sign in to analyze workloads and generate PC build recommendations.
 
 | Path | Purpose |
 | --- | --- |
@@ -261,3 +261,272 @@ service cloud.firestore {
 ```
 
 [Firestore transactions](https://firebase.google.com/docs/firestore/manage-data/transactions) · [Firestore field validation](https://firebase.google.com/docs/firestore/security/rules-fields)
+
+### Stage 5
+
+#### Development prompt
+
+> Implement Hugging Face AI integration in the existing BuildWise AI project.
+>
+> Node.js and npm are already installed. A local .env file contains HF_TOKEN.
+>
+> **Backend requirements:**
+>
+> - Create a lightweight Node.js backend using Express.
+> - Create package.json and an npm start command.
+> - Use port 3000 and bind to localhost for local development.
+> - Load HF_TOKEN from .env on the server only.
+> - Create an .env.example file with placeholder values.
+> - Use the Hugging Face chat completions API at [https://router.huggingface.co/v1/chat/completions](https://router.huggingface.co/v1/chat/completions).
+> - Make the model configurable through an HF_MODEL environment variable.
+> - Select a currently supported, inexpensive instruction-following model and document the selection.
+> - Create a POST /api/generate-build endpoint.
+> - Verify Firebase ID tokens on the backend before allowing inference requests.
+> - Validate all submitted inputs.
+> - Implement request rate limiting and timeouts.
+> - Never expose the Hugging Face token to the browser.
+> - Serve only explicitly permitted frontend files. Never serve .env, .git, backend source files, private credentials, or node_modules.
+>
+> **AI recommendation requirements:**\
+> Generate a complete PC build based on:
+>
+> - Budget in CAD.
+> - Primary usage.
+> - Target resolution.
+> - CPU preference.
+> - GPU preference.
+> - Additional requirements.
+>
+> Return structured JSON containing:
+>
+> - CPU.
+> - GPU.
+> - Motherboard.
+> - RAM.
+> - Storage.
+> - Power supply.
+> - Cooling.
+> - Case.
+> - Estimated individual component prices in CAD.
+> - Estimated total cost in CAD.
+> - Explanation of component choices.
+> - Compatibility considerations.
+> - Budget and performance warnings.
+>
+> Validate the returned JSON and calculate the total cost from the individual component prices. Clearly label prices and compatibility recommendations as AI-generated estimates.
+>
+> **Frontend requirements:**
+>
+> - Update main.js to connect the Generate Build button to the backend.
+> - Include the authenticated user's Firebase ID token in the request.
+> - Display actual AI recommendations in the existing recommendations panel.
+> - Display individual component prices and estimated total cost.
+> - Display the AI explanation and compatibility warnings.
+> - Show a loading message while generating.
+> - Prevent duplicate submissions.
+> - Handle API errors, insufficient credits, rate limits, invalid responses, and unavailable models gracefully.
+> - Never display fabricated fallback recommendations as actual AI results.
+> - Preserve the existing responsive dark-themed design.
+>
+> **General requirements:**
+>
+> - Preserve Firebase Authentication and Firestore functionality.
+> - Preserve firestore.rules.
+> - Ensure .env, private credentials, and node_modules are excluded from Git.
+> - Do not read, print, or expose the actual HF_TOKEN.
+> - Do not automatically purchase credits or enable paid services.
+> - Do not implement Ollama or n8n yet.
+> - Update README.md with Stage 5 of the Codex Development History, including this prompt, implementation details, dependency installation, environment setup, and instructions for running the website.
+> - Preserve all previous development history.
+
+#### Implementation
+
+The Express server verifies Firebase ID tokens for the configured Firebase project and validates build inputs before calling Hugging Face. It allows up to five requests per user and 20 per IP per minute, with one active generation per account, a five-second verification deadline, and a 45-second inference deadline. The per-minute counters are held in memory and reset when the server restarts. Only the build preferences are sent to Hugging Face. The backend validates the structured result and totals the eight component estimates in integer cents. The advisor labels prices and compatibility guidance as estimates and reports failures in the build form.
+
+The default model is `Qwen/Qwen3.5-9B:deepinfra`, an instruction-following model listed with structured output support and low per-token rates. Set `HF_MODEL` to another current Hugging Face Inference Providers chat model that supports structured output if availability changes. Review usage and pricing in the provider catalog. [Hugging Face model catalog](https://huggingface.co/inference/models) · [Chat completion API](https://huggingface.co/docs/inference-providers/tasks/chat-completion)
+
+The server allowlists frontend files and generates the browser Firebase settings module from standard Firebase web app fields. The Firebase web API key is part of that public client configuration. Keep the Hugging Face token and any service account credentials server-side. Firebase Admin validates the token using this project's ID and Google's signing keys. Firestore still uses the existing browser SDK and ownership rules.
+
+#### Install and run
+
+1. Install Node.js 22 or later and run `npm install` in the project root.
+2. Set up `firebase-config.local.js` as described in Stage 3 and follow Stage 4 for Firestore rules. Use a config object exported as `firebaseConfig` or as the default export.
+3. Keep your existing `.env`, or copy `.env.example` to `.env` if it is missing. Set `HF_TOKEN` to your Hugging Face token with Inference Providers permissions. Set `HF_MODEL` only if you want to override the default. Restart the server after environment changes.
+4. Run `npm start` and open `http://localhost:3000`. Sign in, complete the PC build form, and click **Generate Build**. Use this server for Stage 5 so the browser and API share the same origin.
+
+### Stage 5.1
+
+#### Development prompt
+
+> Revise Stage 5 of the existing BuildWise AI project to support free local AI inference.
+>
+> The current Hugging Face Inference Providers integration returns an insufficient credits error. The project must include a working Hugging Face AI capability for the college assignment, but we do not want to purchase credits.
+>
+> **Hugging Face requirements:**
+>
+> - Use the official @huggingface/transformers JavaScript library.
+> - Use the public Xenova/mobilebert-uncased-mnli model for local zero-shot text classification.
+> - Implement a workload analysis feature that analyzes the user's primary usage and additional requirements.
+> - Classify requirements into relevant categories such as gaming, streaming, video editing, 3D rendering, programming, office productivity, AI workloads, quiet operation, compact size, and upgradeability.
+> - Use multi-label classification because users may have multiple priorities.
+> - Download and cache the model locally.
+> - Reuse the initialized model instead of loading it for every request.
+> - Do not require a Hugging Face API token or paid inference credits.
+> - Display the actual Hugging Face classification results in a clearly labeled Workload Analysis section on the main project page.
+> - Include a separate Analyze Requirements button so the Hugging Face feature can be demonstrated independently of Ollama.
+> - Clearly label classification scores as model estimates.
+> - Never fabricate classification results.
+>
+> **Ollama requirements:**
+>
+> - Integrate Ollama as the main PC build generation provider.
+> - Use the local Ollama API at [http://127.0.0.1:11434/api/chat](http://127.0.0.1:11434/api/chat).
+> - Use qwen2.5:7b as the default model, configurable through an environment variable.
+> - Include the Hugging Face workload analysis results in the PC build generation prompt when available.
+> - Preserve the existing budget, resolution, CPU preference, GPU preference, and additional requirements.
+> - Request structured JSON using Ollama's structured output capabilities.
+> - Preserve the existing component recommendation format, estimated prices in CAD, total cost, compatibility considerations, and explanation.
+> - Validate AI responses and calculate the total price from individual component prices.
+> - Clearly identify prices and compatibility suggestions as AI-generated estimates.
+> - Handle missing models, unavailable Ollama servers, download failures, timeouts, and invalid responses gracefully.
+>
+> **Frontend requirements:**
+>
+> - Preserve the existing responsive dark-themed design.
+> - Add a Hugging Face Workload Analysis section.
+> - Show actual classification labels and scores.
+> - Show loading indicators during analysis and build generation.
+> - Keep the existing Generate Build button.
+> - Clearly identify which AI technology powers each feature.
+> - Do not add additional website pages.
+>
+> **Backend and security requirements:**
+>
+> - Preserve Firebase Authentication and Firestore functionality.
+> - Preserve Firebase ID token verification, input validation, rate limiting, and restricted static file serving.
+> - Apply authentication and input validation to the workload analysis endpoint.
+> - Prevent excessive concurrent AI requests.
+> - Remove the requirement for HF_TOKEN when starting the application.
+> - Remove paid Hugging Face inference calls from the default workflow.
+> - Do not expose or read unnecessary private credentials.
+> - Preserve existing environment variables required by Firebase.
+> - Exclude downloaded model caches, .env files, private credentials, and node_modules from Git.
+> - Update package.json, package-lock.json, and .env.example as necessary.
+> - Do not automatically enable paid services.
+> - Do not implement n8n or generate the logo yet.
+>
+> **Documentation requirements:**
+>
+> - Preserve all previous Codex development history in README.md.
+> - Add this prompt as Stage 5.1.
+> - Explain the original Hugging Face billing problem and how local Transformers.js inference resolves it.
+> - Include the Hugging Face model link and explain why workload classification is useful for BuildWise AI.
+> - Explain Ollama's role in PC build generation.
+> - Document installation, model downloads, first-run requirements, and instructions for running both AI features.
+> - Document the actual test results without claiming untested functionality works.
+>
+> Review the existing files before modifying them. Make only the changes necessary for this stage and summarize all modified files afterward. Do not automatically create a Git commit.
+
+#### Implementation
+
+Stage 5 called Hugging Face Inference Providers and encountered an insufficient-credits error. Stage 5.1 downloads the public MobileBERT weights and uses the official Transformers.js library to run inference on the server's CPU. No Hugging Face API token or inference credits are required. The model is initialized on the first analysis, reused by the worker, and cached on disk in the ignored `.model-cache/` directory. [Xenova/mobilebert-uncased-mnli model](https://huggingface.co/Xenova/mobilebert-uncased-mnli)
+
+Multi-label classification scores ten priorities independently. For example, a gaming build can also need streaming capacity, a compact case, and quiet cooling. Scores are model estimates and do not need to sum to 100%.
+
+Ollama generates the complete build on the local machine. A build can run independently, or use the latest analysis from the same user if the usage and requirements still match. Matching analysis results are held in memory for reuse for up to 30 minutes. The app requests schema-constrained JSON, validates the components and estimates, and calculates the total in integer CAD cents. [Ollama structured outputs](https://docs.ollama.com/capabilities/structured-outputs)
+
+Both endpoints require Firebase authentication and share per-user and per-IP limits. The local server runs one AI request at a time, with deadlines of two minutes for analysis and three minutes for generation. Model cache files are outside the static allowlist.
+
+#### Install and run
+
+1. Install Node.js 22.9 or later and run `npm install` in the project root. Keep your existing Stage 3 Firebase configuration and Stage 4 Firestore rules.
+2. Start the website with `npm start`, open `http://localhost:3000`, and sign in. If an older server is already running on port 3000, restart it to load the new endpoints. The `.env` file is optional for local AI. Existing Firebase-related settings still work. Legacy `HF_TOKEN` and `HF_MODEL` are unused by the AI features.
+3. Select **Primary usage**, optionally enter **Additional requirements**, and click **Analyze Requirements**. The first run needs internet access to download public model files and write access to `.model-cache/`. Later analyses use the cache. This button works independently of Ollama and does not require a budget.
+4. For build generation, install [Ollama](https://ollama.com/download), start the Ollama app or run `ollama serve`, and run `ollama pull qwen2.5:7b`. The default download is about 4.7 GB and needs sufficient memory to run. To override it, pull a different local model that supports structured output, set `OLLAMA_MODEL` in `.env`, and restart BuildWise AI. [Default Ollama model](https://ollama.com/library/qwen2.5:7b)
+5. Enter a CAD budget, set the remaining preferences, and click **Generate Build**. To include workload scores, run **Analyze Requirements** first with the same usage and requirements. Estimates exclude tax and shipping.
+
+#### Verification
+
+- Ran the real MobileBERT model on CPU after downloading it without a token. For the gaming and streaming sample, the top scores included quiet operation (99.1%), streaming (97.3%), and gaming (96.6%). For the content creation sample, 3D rendering scored 99.8% and video editing 99.4%.
+- Ran the localhost analysis endpoint with the cached model and mocked authenticated Firebase claims. Verified token rejection, input validation, shared rate and concurrency limits, use of matching analysis in the Ollama prompt, CAD totals, missing-model and unavailable-server handling, invalid-output rejection, and blocked access to private files. Also checked advisor element references and the Ollama deadline with a simulated timeout. Ollama responses in these checks were simulated.
+- The local Ollama service was unreachable and the default model was absent from its standard cache. Live Ollama generation, Firebase sign-in, and browser rendering were not tested.
+
+### Stage 5.2
+
+#### Development prompt
+
+> Improve the existing BuildWise AI PC recommendation quality as Stage 5.2.
+>
+> Both Hugging Face workload classification and local Ollama build generation have been successfully tested through the website.
+>
+> However, during testing with a CAD $1,500 gaming budget, 1440p resolution, AMD CPU preference, and NVIDIA GPU preference, Ollama generated a build costing CAD $2,329.92. It also recommended an unnecessarily expensive motherboard, a 1200W power supply, older hardware, and questionable component prices.
+>
+> Improve the existing recommendation logic with the following requirements:
+>
+> **Budget management**
+>
+> - Treat the user's budget as a strict target whenever reasonably achievable.
+> - Prioritize performance and value rather than premium component brands.
+> - Allocate the budget appropriately according to the user's primary usage.
+> - For gaming builds, prioritize GPU performance.
+> - Avoid unnecessarily expensive motherboards, excessive power supply wattage, and premium cooling solutions.
+> - Calculate the total using the existing server-side price calculation.
+> - If the initial recommendation exceeds the budget, attempt one additional generation requesting a revised, lower-cost build.
+> - Keep the total request duration within a reasonable, explicitly documented timeout. Update frontend and backend timeouts consistently if necessary.
+> - If the revised build still exceeds the budget, return the better valid recommendation with a clear warning.
+> - Never fabricate prices or artificially reduce component estimates to satisfy the budget.
+>
+> **Hardware recommendation quality**
+>
+> - Prefer reasonably modern, good-value components when appropriate.
+> - Recommend older hardware only when it offers a meaningful budget or performance advantage.
+> - Recommend appropriate power supply wattage with reasonable headroom.
+> - Consider CPU socket, motherboard chipset, RAM generation, cooler clearance, GPU clearance, power connectors, and case airflow.
+> - Preserve explicit user preferences and additional requirements whenever possible.
+> - Explain any compromises required by the budget.
+> - Do not treat low Hugging Face workload scores as reasons to ignore explicit user requirements.
+> - Do not claim that estimated prices are verified live retailer prices.
+>
+> **Preservation requirements**
+>
+> - Preserve the existing Hugging Face model and workload analysis feature.
+> - Preserve the local Ollama integration and configurable model.
+> - Preserve Firebase Authentication, Firestore, security rules, input validation, rate limiting, and restricted static file serving.
+> - Preserve the existing responsive user interface.
+> - Do not introduce paid APIs, web scraping, or additional dependencies unless necessary.
+> - Do not implement n8n or the project logo yet.
+>
+> **Documentation**
+>
+> - Preserve all previous Codex development history.
+> - Add this prompt and implementation explanation under Stage 5.2 in README.md.
+> - Document the successful local Hugging Face and Ollama browser tests.
+> - Document the original 404 error caused by a previously running server on port 3000 and its resolution.
+> - Document the original over-budget recommendation and the improvements made.
+> - Clearly distinguish actual tests from simulated tests.
+> - Do not claim that the revised recommendation works until it has been tested.
+>
+> Review the existing implementation before making changes. Modify only the necessary files, summarize all changes, and do not automatically create a Git commit.
+
+#### Implementation
+
+The Ollama prompt treats the CAD budget as a strict target when achievable and uses the primary workload to guide spending. Gaming requests include flexible per-part dollar targets with the largest share assigned to the GPU. The prompt asks for good-value hardware, explains when older parts make sense, prefers appropriately sized PSUs and modest motherboards and coolers, and requests compatibility checks for socket, chipset and BIOS, RAM generation, clearances, connectors, headroom, and airflow. Explicit user requirements take priority over the Hugging Face scores.
+
+The server still adds prices in integer cents. When the first valid build exceeds the budget, Ollama gets one additional request with the previous parts, calculated total, and exact amount to save. The revision must change parts to save money. The server rejects a revision that lowers the price of an unchanged part with the same name. If both builds are valid, it returns the one with the lower estimated total and shows the exact overage if applicable. If the revision fails or times out, it returns the first build with a warning. The server also removes common claims of budget fit from model text when its calculated total is over budget. Prices remain unverified model estimates.
+
+Both Ollama attempts share the existing **180-second server inference deadline**. The browser keeps its **190-second HTTP timeout** so it can receive the result after server-side authentication and inference. Workload analysis keeps its separate timeout.
+
+#### Local testing and troubleshooting
+
+- **Earlier browser tests, reported by the user.** Hugging Face workload classification and local Ollama build generation both ran successfully through the website. A previously running server on port 3000 caused a 404 because it did not have the new route. Stopping the old server and restarting BuildWise AI with `npm start` resolved it.
+- **Original browser recommendation, reported by the user.** A CAD $1,500 request for 1440p gaming with AMD CPU and NVIDIA GPU preferences returned a CAD $2,329.92 estimate. It included an expensive motherboard, a 1200 W PSU, older hardware, and questionable estimates.
+- **Live Stage 5.2 Ollama test.** Calling the backend generation function directly against the installed `qwen2.5:latest` model with the same inputs produced CAD $1,534.92 on both attempts and a 550 W PSU. The server kept the first build and reported the CAD $34.92 overage. This verified that the live retry ran, but it did not meet the target or independently verify the chosen parts or prices. This was a local backend test rather than a new browser test.
+- **Simulated Stage 5.2 tests.** Controlled responses tested an on-budget result without a retry, an on-budget revision, selection between two over-budget builds, unchanged-part repricing, invalid output, the shared timeout, and removal of a contradictory budget-fit claim.
+- **Stage 5.2 browser test, reported by the user.** Hugging Face classified gaming (99.6%), quiet operation (99%), and streaming (98.3%). Ollama generated a build estimated at CAD $1,520 against a CAD $1,500 budget. After the budget correction attempt, the server correctly reported the CAD $20 overage.
+- **Remaining AI limitations observed in the browser test.** The build included excessive PSU wattage, questionable component price estimates, and inaccurate hardware specifications. It also recommended 16 GB of RAM despite an explicit 32 GB requirement.
+
+#### Dependency security audit
+
+- The reported `npm audit` found 11 vulnerabilities (8 moderate and 3 high). The findings involved `sharp`, `tar`, and `uuid` through dependency chains for Transformers.js, ONNX Runtime, and Firebase Admin.
+- `npm audit fix --dry-run` proposed downgrading `gaxios` from 6.7.1 to 6.3.0 and still reported 11 vulnerabilities. No dependency changes were applied. Forced upgrades were avoided because they would require potentially breaking major dependency changes.
+- BuildWise AI is intended as a local educational prototype. Resolve the outstanding dependency vulnerabilities before deploying it to production.

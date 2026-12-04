@@ -21,3 +21,8 @@ serviceAccount*.json
 *.p12
 *.pfx
 firebase-config.local.js
+node_modules/
+!.env.example
+
+# Downloaded Transformers.js models
+/.model-cache/

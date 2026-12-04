@@ -123,7 +123,18 @@ button:disabled { cursor: wait; opacity: 0.7; }
   padding: 0.625rem 0;
   border-bottom: 1px solid var(--border);
 }
-.components dd { margin: 0; color: var(--muted); }
+.components dt { flex: 0 0 40%; }
+.components dd { margin: 0; color: var(--muted); text-align: right; overflow-wrap: anywhere; }
+.configuration-stack { display: grid; gap: 1rem; min-width: 0; }
+.analysis-button { margin-top: 1rem; }
+.analysis-button + .status:not(:empty) { margin-top: 0.75rem; }
+.analysis-results { margin-bottom: 0; padding-inline-start: 1.25rem; }
+.analysis-results li + li { margin-top: 0.375rem; }
+.recommendation-source { margin-bottom: 0.75rem; }
+.build-details { margin-top: 1rem; }
+.build-details h3 { margin-top: 1rem; }
+.build-details ul { margin: 0; padding-inline-start: 1.25rem; }
+.build-details li + li { margin-top: 0.375rem; }
 
 @media (max-width: 52rem) {
   .advisor-layout { grid-template-columns: minmax(0, 1fr); }
