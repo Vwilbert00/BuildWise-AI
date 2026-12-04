@@ -530,3 +530,51 @@ Both Ollama attempts share the existing **180-second server inference deadline**
 - The reported `npm audit` found 11 vulnerabilities (8 moderate and 3 high). The findings involved `sharp`, `tar`, and `uuid` through dependency chains for Transformers.js, ONNX Runtime, and Firebase Admin.
 - `npm audit fix --dry-run` proposed downgrading `gaxios` from 6.7.1 to 6.3.0 and still reported 11 vulnerabilities. No dependency changes were applied. Forced upgrades were avoided because they would require potentially breaking major dependency changes.
 - BuildWise AI is intended as a local educational prototype. Resolve the outstanding dependency vulnerabilities before deploying it to production.
+
+### Stage 6
+
+#### Development prompt
+
+> Stage 6 — AI-Generated Logo Integration
+>
+> Integrate the existing AI-generated BuildWise AI logo located at assets/logo.png into the website.
+>
+> Requirements:
+>
+> - Replace all existing logo placeholders across index.html, main.html, and contact.html with the generated logo.
+> - Preserve the existing dark theme, blue accents, typography, and responsive layout.
+> - Display the logo prominently on the login page and at an appropriate smaller size in the navigation bars.
+> - Preserve the image's original aspect ratio and transparency.
+> - Add appropriate alternative text for accessibility.
+> - Ensure the logo displays correctly on desktop and mobile devices.
+> - Use the logo as the website favicon if suitable.
+> - Update server.js to explicitly allow serving assets/logo.png through the existing static file allowlist. Do not expose the entire project directory.
+> - Remove unused logo-placeholder CSS if no longer needed.
+> - Do not modify Firebase Authentication, Firestore, Hugging Face, Ollama, or existing AI functionality.
+>
+> Update README.md with a Stage 6 section documenting:
+>
+> - The logo was generated using ChatGPT's AI image generation capability.
+> - The logo represents BuildWise AI through BW initials, computer processor architecture, and AI circuit patterns.
+> - The logo file is stored at assets/logo.png.
+> - Include the exact image generation prompt below.
+>
+> Logo generation prompt:
+>
+> "Design a premium futuristic logo for BuildWise AI, an AI-powered custom PC building assistant. Create a bold, interlocking BW monogram that seamlessly incorporates computer processor architecture and artificial intelligence circuit patterns. Use sharp geometric edges, intelligent negative space, and an electric blue to cyan gradient. The design should feel like a high-end PC hardware brand combined with a modern AI technology company. Keep it minimal, symmetrical, distinctive, and recognizable at small sizes. Flat vector-style design, transparent background, no mockups, no additional text, no excessive glow, no 3D effects."
+>
+> Document this Codex development prompt and summarize the changes made. Preserve all previous development history.
+>
+> Verify the implementation and report all modified files. Do not create a Git commit yet.
+
+#### Logo generation prompt
+
+> Design a premium futuristic logo for BuildWise AI, an AI-powered custom PC building assistant. Create a bold, interlocking BW monogram that seamlessly incorporates computer processor architecture and artificial intelligence circuit patterns. Use sharp geometric edges, intelligent negative space, and an electric blue to cyan gradient. The design should feel like a high-end PC hardware brand combined with a modern AI technology company. Keep it minimal, symmetrical, distinctive, and recognizable at small sizes. Flat vector-style design, transparent background, no mockups, no additional text, no excessive glow, no 3D effects.
+
+#### Implementation
+
+The BuildWise AI logo was generated using ChatGPT's AI image generation capability and is stored at `assets/logo.png`. It combines the BW initials with computer processor architecture and AI circuit patterns in blue and cyan.
+
+The login page displays the large logo, and the advisor and contact page navigation use a smaller mark beside the project name. All three pages use the PNG as their favicon. CSS scales the image with its original aspect ratio and transparency. The login image has descriptive alternative text. The navigation images use empty alternative text because the adjacent brand name already labels their links. Express serves the single PNG through the existing static allowlist.
+
+Local HTTP checks verified the original PNG bytes and image content type, the logo and favicon markup on all three pages, responsive sizing rules, and 404 responses for unlisted files. Browser rendering was not tested.

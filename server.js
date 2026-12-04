@@ -34,7 +34,7 @@ app.use((req, res, next) => {
   next();
 });
 
-const publicFiles = ["index.html", "main.html", "contact.html", "style.css", "auth.js", "firebase.js", "main.js"];
+const publicFiles = ["index.html", "main.html", "contact.html", "style.css", "auth.js", "firebase.js", "main.js", "assets/logo.png"];
 app.get("/", (req, res) => res.sendFile("index.html", { root }));
 for (const file of publicFiles) {
   app.get(`/${file}`, (req, res) => res.sendFile(file, { root }));
