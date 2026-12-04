@@ -1,22 +1,79 @@
 # BuildWise AI
 
-BuildWise AI is an AI-powered PC Build Advisor project. This starter uses plain HTML, CSS, and JavaScript.
+**Student:** Vincent Wilbert
 
-Follow the Stage 5.1 setup below to run the site locally. Sign in to analyze workloads and generate PC build recommendations.
+**Course:** DGMD2400
 
-| Path | Purpose |
-| --- | --- |
-| `index.html` | Login and registration placeholders |
-| `main.html` | PC Build Advisor placeholders |
-| `contact.html` | Project and contact information |
-| `style.css` | Shared styles |
-| `auth.js`, `firebase.js`, `main.js` | Reserved for future functionality |
-| `assets/` | Future images and other static assets |
+BuildWise AI helps people choose parts for a custom PC without starting from a blank parts list. It uses a Canadian-dollar budget, primary workload, target resolution, brand preferences, and additional requirements to suggest a complete build and explain trade-offs.
 
-Keep private credentials and API tokens in ignored local files. Keep secrets out of browser JavaScript and other files served to visitors.
+## Main features
 
+- **Login and registration:** Firebase email/password accounts with session-aware navigation and logout.
+- **PC Build Advisor:** Analyze requirements and generate an eight-component build with CAD price estimates, compatibility considerations, and budget or performance warnings.
+- **About & Contact:** Project overview and recommendation disclaimer. The contact section identifies Vincent Wilbert as the developer and notes that a public support email is not currently available.
+- **User profiles:** Firestore records the authenticated UID, email, account creation time, and most recent explicit sign-in. Profile documents exclude passwords and ID tokens.
+
+## Technologies and tools
+
+The interface uses plain HTML, CSS, and JavaScript. Node.js and Express serve the three pages and AI endpoints. The Firebase web SDK handles authentication and Firestore, and Firebase Admin verifies ID tokens for the AI endpoints. Git records development milestones. Codex prompts are preserved below, and ChatGPT image generation created the project logo.
+
+### Hugging Face workload analysis
+
+**Analyze Requirements** runs the public [Xenova MobileBERT MNLI model](https://huggingface.co/Xenova/mobilebert-uncased-mnli) locally with the official Transformers.js library. It scores the selected usage and free-text requirements across ten categories such as gaming, streaming, quiet operation, and upgradeability. The scores are independent model estimates. For example, gaming and streaming can both score highly. That gives the advisor more context than a single usage dropdown. The model's first download is cached locally, and analysis runs independently of Ollama.
+
+### Ollama build generation
+
+**Generate Build** uses Ollama on the same machine with `qwen2.5:7b` by default. Matching workload scores supplement the user's explicit requirements. The server validates Ollama's structured response, totals prices in cents, and requests one revision when a build exceeds the budget. It reports the remaining overage when neither attempt meets the target. Prices and compatibility are estimates.
+
+### Project logo
+
+<img src="assets/logo.png" width="180" alt="Blue BW monogram with processor architecture and AI circuit patterns">
+
+The ChatGPT-generated logo combines the BW initials with processor architecture and AI circuit patterns. The original PNG at `assets/logo.png` appears on all three pages and as the favicon. Stage 6 records the [exact image generation prompt](#logo-generation-prompt).
+
+## Current local setup
+
+### 1. Clone and install
+
+Install Node.js **22.9 or later** with npm. Clone the assignment repository and install the locked dependencies.
+
+```sh
+git clone <repository-url>
+cd BuildWise-AI
+npm ci
+```
+
+### 2. Configure Firebase
+
+1. Open or create a project in Firebase Console. In **Project settings → General → Your apps**, register or select a web app and copy its web SDK configuration.
+2. Copy `firebase-config.example.js` to `firebase-config.local.js` in the project root. Replace the placeholders with your web app settings and retain the named `firebaseConfig` export. Git ignores the local file. Keep service account keys and private credentials out of the web configuration.
+3. In **Authentication → Sign-in method**, enable **Email/Password**.
+4. In **Firestore Database**, create or select the default database. In **Rules**, review existing grants, then publish the contents of [firestore.rules](firestore.rules). The app creates `users/{uid}` on registration or on the first explicit login if the document is missing. Later logins update `lastLogin`. Refreshing a session leaves its timestamps alone.
+
+The server sends a generated module containing standard Firebase web settings, which are browser-visible by design. Authentication and Firestore rules control access.
+
+### 3. Start and demonstrate
+
+Run `npm start` from the project root and open `http://localhost:3000`. Register or sign in. Keep the server running during the demo.
+
+- **Workload analysis:** Select **Primary usage**, optionally enter **Additional requirements**, and click **Analyze Requirements**. The first run downloads public weights into the ignored `.model-cache/` directory. An internet connection is needed for Firebase and the first download. A budget, Hugging Face API token, and Ollama are unnecessary for this feature.
+- **Build generation:** Install and start Ollama, or launch it with `ollama serve`. Run `ollama pull qwen2.5:7b`. The default download is approximately 4.7 GB. Set a budget and click **Generate Build**. To use another downloaded model that supports structured output, copy `.env.example` to `.env`, set `OLLAMA_MODEL`, and restart BuildWise AI.
+- **Unexpected 404:** An older BuildWise AI server on port 3000 may lack the current routes. Stop the old server and run `npm start` from this checkout.
+
+The Python static server and paid Hugging Face Inference Providers integration are **superseded**. Use the Express setup above.
+
+## Testing and limitations
+
+- **Actual browser tests reported by Vincent:** Hugging Face classified gaming (99.6%), quiet operation (99%), and streaming (98.3%). Ollama returned a CAD $1,520 estimate for a CAD $1,500 budget. The site reported the CAD $20 overage after the correction attempt.
+- **Actual local inference:** Stage 7 ran cached MobileBERT through the localhost endpoint with simulated authenticated claims. An earlier live Ollama backend test is documented in Stage 5.2.
+- **Stage 7 automated checks:** JavaScript syntax, local links and assets, form-label references, responsive CSS, protected-content markup, Firestore rule source, API token rejection, invalid inputs, rate limits, static-file restrictions, and selected Git secret patterns. Firebase session and profile behavior and the Ollama retry were exercised with simulated dependencies.
+- **Known limits:** Ollama may suggest excessive PSU wattage, questionable prices, inaccurate specifications, or miss explicit requirements. The reported browser test recommended 16 GB despite a 32 GB requirement. A correction can still exceed the budget. Independently verify parts and retailer prices before buying.
+- **Dependency security:** The read-only Stage 7 `npm audit` reported **11 vulnerabilities, 8 moderate and 3 high**, including the `sharp`, `tar`, and `uuid` dependency chains. The earlier dry-run fix left the same total. Resolve outstanding vulnerabilities before production deployment.
+- **Final manual verification:** All 12 browser tests passed. See the [Stage 7 manual results](#final-manual-browser-tests) and [Rules Playground results](#firebase-rules-playground-results). Confirm that the submission environment has the necessary models.
 
 ## Codex Development History
+
+These stages are historical records. Stage 3's Python server and Stage 5's paid Hugging Face setup were superseded by Stage 5.1. Follow the current setup above.
 
 ### Stage 1
 
@@ -578,3 +635,93 @@ The BuildWise AI logo was generated using ChatGPT's AI image generation capabili
 The login page displays the large logo, and the advisor and contact page navigation use a smaller mark beside the project name. All three pages use the PNG as their favicon. CSS scales the image with its original aspect ratio and transparency. The login image has descriptive alternative text. The navigation images use empty alternative text because the adjacent brand name already labels their links. Express serves the single PNG through the existing static allowlist.
 
 Local HTTP checks verified the original PNG bytes and image content type, the logo and favicon markup on all three pages, responsive sizing rules, and 404 responses for unlisted files. Browser rendering was not tested.
+
+### Stage 7
+
+#### Development prompt
+
+> Stage 7 — Final Project Review and Documentation
+>
+> Perform a comprehensive final review of the BuildWise AI project before submission for DGMD2400.
+>
+> Verify the project against the following assignment requirements:
+>
+> 1. HTML, CSS, and JavaScript implementation.
+> 2. Three functional pages: Login, Main Project, and About & Contact.
+> 3. Firebase email/password authentication.
+> 4. Firestore storage of authenticated user UID, email, and login date without storing passwords.
+> 5. At least one functional Hugging Face AI capability that contributes to the project's purpose.
+> 6. AI-generated project logo.
+> 7. Separate Codex development prompts documented throughout development.
+> 8. Regular Git commits.
+> 9. Optional Ollama integration.
+> 10. No exposed private credentials, API tokens, passwords, or private configuration files.
+>
+> Review the application for:
+>
+> - Broken links and missing assets.
+> - JavaScript errors.
+> - Authentication and protected-page behavior.
+> - Firestore security rules.
+> - AI request validation and error handling.
+> - Responsive layout and accessibility.
+> - Accidental exposure of sensitive files.
+> - Consistency between the actual implementation and README documentation.
+>
+> Finalize README.md with a clear, student-friendly structure containing:
+>
+> - Project title: BuildWise AI.
+> - Student name: Vincent Wilbert.
+> - Project description and the problem it solves.
+> - Main features.
+> - Technologies and tools used.
+> - Explanation of the Hugging Face MobileBERT workload classification capability and why it is useful.
+> - Explanation of the local Ollama integration.
+> - AI-generated logo and exact generation prompt.
+> - Complete installation, Firebase configuration, and application startup instructions for a new user cloning the repository.
+> - Important Codex prompts from every development stage and summaries of what was created, changed, or fixed.
+> - Problems encountered and their solutions.
+> - Actual testing results and known limitations.
+> - Remaining dependency security vulnerabilities.
+>
+> Preserve the previous development history. Clearly identify the original paid Hugging Face API approach and earlier Python server instructions as superseded approaches, not current setup instructions.
+>
+> Remove outdated references describing the completed project as a starter project or containing unfinished feature placeholders.
+>
+> Do not claim that unperformed tests passed. Clearly distinguish automated verification, simulated tests, and actual browser tests.
+>
+> Do not upgrade dependencies, introduce new features, or expose private credentials. Report any application issues before modifying application code.
+>
+> Do not create a Git commit or publish the repository yet.
+>
+> Provide a final summary containing:
+>
+> - Assignment requirements satisfied.
+> - Issues discovered.
+> - Files modified.
+> - Tests performed.
+> - Tests that still require manual verification.
+> - Remaining submission tasks.
+
+#### Review outcome
+
+Consolidated the current setup, tests, limitations, and submission checks at the top of the README. Preserved the earlier prompts and implementation notes. Git contained six milestone commits covering initialization, interface, authentication, Firestore, local AI, and branding. The About & Contact page is reachable and includes the project overview and disclaimer. BuildWise AI was developed by Vincent Wilbert as an academic project for DGMD2400 at Langara College. A public support email is not currently available.
+
+Local tests confirmed the logo and other referenced files were served, and that private files and backend source returned 404. The Firebase configuration route returned only the expected public web fields. A targeted scan of paths and common secret patterns across all six commits found no matches. The initial automated review inspected the Firestore rules source. The final manual browser checks and Rules Playground simulations are recorded below.
+
+Only this README changed. No dependencies were upgraded and no commit was created.
+
+#### Final manual browser tests
+
+Vincent reported that all **12 final browser tests passed**. The checks covered registration, login, incorrect-password rejection, session persistence, Firestore profile storage, Hugging Face workload analysis, Ollama build generation, navigation, mobile layout, keyboard navigation, and unauthenticated access restrictions on both `main.html` and `contact.html`.
+
+#### Firebase Rules Playground results
+
+| Simulated request | Result |
+| --- | --- |
+| Authenticated user reads their own document | Allowed |
+| Authenticated user reads another user's document | Denied |
+| Unauthenticated user reads a document | Denied |
+| Authenticated user deletes their own document | Denied |
+
+The rule `allow list, delete: if false;` explicitly denies collection listing. Listing was verified by code inspection only because the Rules Playground does not offer a list simulation.
