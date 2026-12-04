@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Log in or register | BuildWise AI</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="auth.js" defer></script>
+</head>
+<body>
+  <header>
+    <p>BuildWise AI</p>
+    <nav aria-label="Main navigation">
+      <ul>
+        <li><a href="index.html" aria-current="page">Log in or register</a></li>
+        <li><a href="main.html">PC Build Advisor</a></li>
+        <li><a href="contact.html">About and contact</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main>
+    <h1>Log in or register</h1>
+    <p>Account features are coming later. You can explore the PC Build Advisor now.</p>
+    <section aria-labelledby="login-heading">
+      <h2 id="login-heading">Log in</h2>
+      <form aria-labelledby="login-heading">
+        <fieldset disabled>
+          <legend>Account details</legend>
+          <label for="login-email">Email</label>
+          <input id="login-email" type="email" autocomplete="email">
+          <label for="login-password">Password</label>
+          <input id="login-password" type="password" autocomplete="current-password">
+          <button type="button">Log in</button>
+        </fieldset>
+      </form>
+    </section>
+    <section aria-labelledby="register-heading">
+      <h2 id="register-heading">Register</h2>
+      <form aria-labelledby="register-heading">
+        <fieldset disabled>
+          <legend>Account details</legend>
+          <label for="register-email">Email</label>
+          <input id="register-email" type="email" autocomplete="email">
+          <label for="register-password">Password</label>
+          <input id="register-password" type="password" autocomplete="new-password">
+          <button type="button">Register</button>
+        </fieldset>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

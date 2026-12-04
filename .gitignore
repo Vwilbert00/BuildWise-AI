@@ -1,0 +1,22 @@
+# Local environment files
+.env
+.env.*
+*.env
+
+# Private credentials, keys, and API tokens
+secrets/
+credentials/
+credentials.*
+secrets.*
+tokens.*
+api-token*
+api_token*
+api-key*
+api_key*
+service-account*.json
+serviceAccount*.json
+*firebase-adminsdk*.json
+*.pem
+*.key
+*.p12
+*.pfx
